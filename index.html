@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>28 天英语开口练习</title>
+<style>
+*{box-sizing:border-box}body{background:#f4f5f0;color:#1d342a;font:16px/1.65 system-ui;margin:0}main{max-width:760px;padding:6vh 22px;margin:auto}
+header,footer,.bar{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}
+h1{margin:0;font-size:24px}h2{font-size:17px;margin:0 0 24px;color:#416053}
+section{padding:clamp(18px,4vw,36px);background:white;border-radius:18px;margin:22px 0}
+p{margin:0 0 14px}#question,#sample{font:600 clamp(24px,4vw,32px)/1.3 Georgia,serif}
+#sample{color:#116550;margin-top:22px}#answer{border-top:1px solid #dae7dc;margin:18px 0 0}
+button,select{font:inherit;color:inherit;background:white;border:1px solid #acbdb3;border-radius:9px;padding:9px 13px;cursor:pointer;max-width:100%}
+button:disabled{opacity:.48;cursor:default}button:hover{border-color:#116550}button:focus-visible,select:focus-visible{outline:3px solid #bf6b21}
+.primary{background:#155642;color:white;border-color:#155642}small,#message{color:#4c6557}#message{min-height:1.7em;margin:14px 0}
+progress{width:100%;accent-color:#147052;height:10px;margin:20px 0}.bar{justify-content:flex-start;margin-top:15px}
+@media(max-width:540px){.bar select{width:100%}#prev,#next{flex:1}header{gap:4px}}
+</style></head><body><main>
+<header><h1>28 天英语开口练习</h1><span id="count"></span></header>
+<progress id="progress" value="0" max="28" aria-label="练习进度"></progress>
+<div class="bar"><select id="day" aria-label="选择练习"></select><button id="prev">上一课</button><button id="next">下一课</button></div>
+<section><h2 id="title"></h2><p lang="en" id="question"></p><p>先试着用自己的话回答，再看示例。</p>
+<div class="bar"><button id="reveal" class="primary" aria-expanded="false" aria-controls="answer">查看回答</button><button id="speak">听问题</button></div>
+<div id="answer" hidden><p lang="en" id="sample"></p><p id="zh"></p></div></section>
+<footer><button id="done" class="primary">标记本课完成</button><button id="export">导出已练卡片</button></footer>
+<p role="status" id="message"></p><small>练习进度只保存在当前浏览器。仅在设备有本地英语语音时提供朗读，无需麦克风。</small>
+</main><script src="lessons.js"></script><script src="app.js"></script></body></html>
