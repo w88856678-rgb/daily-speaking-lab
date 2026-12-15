@@ -19,7 +19,8 @@ details{margin-top:22px}details p{margin:12px 0}summary{cursor:pointer}details i
 <progress id="progress" value="0" max="28" aria-label="练习进度"></progress>
 <div class="bar"><select id="day" aria-label="选择练习"></select><button id="prev">上一课</button><button id="next">下一课</button></div>
 <section><h2 id="title"></h2><p lang="en" id="question"></p><p>先试着用自己的话回答，再看示例。</p>
-<div class="bar"><button id="reveal" class="primary" aria-expanded="false" aria-controls="answer">查看回答</button><button id="speak">听问题</button></div>
+<div class="bar"><button id="reveal" class="primary" aria-expanded="false" aria-controls="answer">查看回答</button><button id="speak">听问题</button>
+<select id="speed" aria-label="本地朗读语速"><option value="0.7">慢速</option><option selected value="0.9">自然语速</option><option value="1.1">快速</option></select></div>
 <div id="answer" hidden><p lang="en" id="sample"></p><p id="zh"></p></div></section>
 <footer><button id="done" class="primary">标记本课完成</button><button id="export">导出已练卡片</button></footer>
 <p role="alert" id="storage-warning"></p><p role="status" id="message"></p><small>练习进度只保存在当前浏览器。仅在设备有本地英语语音时提供朗读，无需麦克风。</small>

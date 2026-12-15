@@ -37,7 +37,7 @@ function render() {
 }
 function choose(i) {
   if (i < 0 || i >= lessons.length) return;
-  window.speechSynthesis?.cancel();
+  stopVoice();
   index = i;
   message = '';
   render();
@@ -60,21 +60,39 @@ $('reveal').onclick = () => {
   $('reveal').setAttribute('aria-expanded',String(open));
   $('reveal').textContent = open ? '隐藏回答' : '查看回答';
   $('speak').textContent = open ? '听回答' : '听问题';
-  window.speechSynthesis?.cancel();
+  stopVoice();
 };
-$('speak').onclick = () => {
-  const synth = window.speechSynthesis;
-  const voice = synth?.getVoices().find(v => v.localService && /^en(-|_)/i.test(v.lang));
-  const fallback = () => { $('message').textContent = '本地英语语音不可用，请按文字练习。'; };
-  if (!voice || !window.SpeechSynthesisUtterance) return fallback();
-  synth.cancel();
-  const line = new SpeechSynthesisUtterance(lessons[index][$('answer').hidden ? 2 : 3]);
-  line.voice = voice;
-  line.lang = voice.lang;
-  line.rate = 0.9;
-  line.onerror = e => { if (!['canceled','interrupted'].includes(e.error)) fallback(); };
-  $('message').textContent = '';
-  synth.speak(line);
+let playing=null;
+function stopVoice(){
+  const previous=playing;
+  playing=null;
+  if(previous)window.speechSynthesis?.cancel();
+  $('speak').textContent=$('answer').hidden?'听问题':'听回答';
+}
+window.addEventListener('pagehide',stopVoice);
+$('speed').onchange=stopVoice;
+$('speak').onclick=()=>{
+  if(playing){stopVoice();return}
+  const synth=window.speechSynthesis;
+  const fallback=()=>{stopVoice();$('message').textContent='本地英语语音不可用，请按文字练习。'};
+  try {
+    const voice=synth?.getVoices().find(v=>v.localService && /^en(-|_)/i.test(v.lang));
+    if(!voice || !window.SpeechSynthesisUtterance)return fallback();
+    const line=new SpeechSynthesisUtterance(lessons[index][$('answer').hidden ? 2 : 3]);
+    playing=line;
+    line.voice=voice;
+    line.lang=voice.lang;
+    line.rate=Number($('speed').value);
+    line.onend=()=>{if(playing===line){playing=null;stopVoice()}};
+    line.onerror=e=>{
+      if(playing!==line)return;
+      if(['canceled','interrupted'].includes(e.error))stopVoice();
+      else fallback();
+    };
+    $('speak').textContent='停止朗读';
+    $('message').textContent='';
+    synth.speak(line);
+  }catch{fallback()}
 };
 $('export').onclick = () => {
   const records = lessons.filter(row=>completed.has(row[0])).map(([id,scene,question,answer,translation]) =>
@@ -108,7 +126,7 @@ $('restore').onchange=async event=>{
    }
    const error=session.persist(plan.active,plan.next);
    if(error)throw Error(error);
-   window.speechSynthesis?.cancel();
+   stopVoice();
    index=target;completed=plan.next;message='';render();
    $('storage-warning').textContent='';
    $('result').textContent='已合并并保存进度。';
