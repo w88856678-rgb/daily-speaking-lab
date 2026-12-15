@@ -2,22 +2,15 @@
 const $ = id => document.getElementById(id);
 const storageKey = 'speaking-lab:progress:v1';
 const ids = new Set(lessons.map(row => row[0]));
-let index = 0;
-let completed = new Set();
+const session = practiceStore(()=>window.localStorage,storageKey,ids);
+let index = Math.max(0,lessons.findIndex(row=>row[0]===session.initial.active));
+let completed = new Set(session.initial.completed);
 let message = '';
-try {
-  const saved = JSON.parse(localStorage.getItem(storageKey) || '{}');
-  if (Array.isArray(saved?.completed)) completed = new Set(saved.completed.filter(id => ids.has(id)));
-  index = Math.max(0, lessons.findIndex(row => row[0] === saved?.active));
-} catch {
-  message = '暂时无法读取进度。本次仍可练习。';
-}
+if (!session.readable) $('storage-warning').textContent='进度暂时不可读，本次练习只保存在页面内存中。';
 function save() {
-  try {
-    localStorage.setItem(storageKey, JSON.stringify({ active: lessons[index][0], completed: [...completed] }));
-  } catch {
-    $('message').textContent = '无法保存进度，关闭页面前可导出本次已练卡片。';
-  }
+  const error=session.persist(lessons[index][0],completed);
+  $('storage-warning').textContent=error;
+  return !error;
 }
 function update() {
   $('count').textContent = '已完成 '+completed.size+' / '+lessons.length;
