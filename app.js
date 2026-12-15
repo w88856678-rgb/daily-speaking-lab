@@ -101,7 +101,7 @@ $('restore').onchange=async event=>{
    if(file.size>1024*1024)throw Error('文件超过 1 MB。');
    const raw=await file.arrayBuffer();
    if(seq!==request)return;
-   const plan=previewProgress(new TextDecoder('utf-8',{fatal:true}).decode(raw),ids,completed);
+   const plan=previewProgress(new TextDecoder('utf-8',{fatal:true}).decode(raw),ids,completed,lessons);
    const target=lessons.findIndex(row=>row[0]===plan.active);
    if(!confirm('增加 '+plan.added+' 课，合并后完成 '+plan.next.size+' 课。切换到第 '+(target+1)+' 课？')){
      $('result').textContent='已取消，本机进度未变。';return;

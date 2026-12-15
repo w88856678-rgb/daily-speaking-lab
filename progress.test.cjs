@@ -28,3 +28,11 @@ test('preview is additive and rejects missing or ambiguous identifiers',()=>{
    assert.throws(()=>previewProgress(JSON.stringify({...file,...change}),ids,active));
  }
 });
+test('older card exports recover only lessons whose original contents still match',()=>{
+ const curriculum=[['a','场景','Q?','Yes','是']],ids=new Set(['a']);
+ const records=[{id:'a',scene:'场景',question:'Q?',answer:'Yes',translation:'是'}];
+ const preview=()=>previewProgress(JSON.stringify({version:1,records}),ids,new Set(),curriculum);
+ assert.equal(preview().added,1);
+ records[0].answer='No';
+ assert.throws(preview);
+});
