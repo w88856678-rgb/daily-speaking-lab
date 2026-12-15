@@ -79,10 +79,40 @@ $('speak').onclick = () => {
 $('export').onclick = () => {
   const records = lessons.filter(row=>completed.has(row[0])).map(([id,scene,question,answer,translation]) =>
     ({id,scene,question,answer,translation}));
-  const a = document.createElement('a');
-  a.download = 'speaking-cards.json';
-  a.href = URL.createObjectURL(new Blob([JSON.stringify({version:1,records},null,2)], {type:'application/json'}));
+  download('speaking-cards.json',{version:1,records});
+};
+function download(name,data) {
+  const a=document.createElement('a');
+  a.download = name;
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(data,null,2)], {type:'application/json'}));
   a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href),1500);
 };
 render();
+
+$('backup').onclick=()=>download('speaking-progress.json',progressBackup(lessons[index][0],completed));
+let request=0;
+$('restore').onchange=async event=>{
+ const file=event.target.files?.[0];
+ event.target.value='';
+ if (!file) return;
+ const seq=++request;
+ try {
+   if(file.size>1024*1024)throw Error('文件超过 1 MB。');
+   const raw=await file.arrayBuffer();
+   if(seq!==request)return;
+   const plan=previewProgress(new TextDecoder('utf-8',{fatal:true}).decode(raw),ids,completed);
+   const target=lessons.findIndex(row=>row[0]===plan.active);
+   if(!confirm('增加 '+plan.added+' 课，合并后完成 '+plan.next.size+' 课。切换到第 '+(target+1)+' 课？')){
+     $('result').textContent='已取消，本机进度未变。';return;
+   }
+   const error=session.persist(plan.active,plan.next);
+   if(error)throw Error(error);
+   window.speechSynthesis?.cancel();
+   index=target;completed=plan.next;message='';render();
+   $('storage-warning').textContent='';
+   $('result').textContent='已合并并保存进度。';
+ }catch(error){
+   $('result').textContent=(error instanceof TypeError?'无法读取 UTF-8 文件。':error.message)+' 未应用备份。';
+ }
+};

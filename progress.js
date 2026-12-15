@@ -28,4 +28,20 @@ function practiceStore(getStorage, key, ids) {
     }
   };
 }
-if (typeof module!=='undefined') module.exports={practiceStore};
+
+function progressBackup(active,completed) {
+  return {format:'daily-speaking-progress',version:1,active,completed:[...completed]};
+}
+
+function previewProgress(text,ids,completed) {
+  let file;
+  try { file=JSON.parse(text.replace(/^\uFEFF/,'')); } catch { throw Error('请选择有效的 JSON 文件。'); }
+  if(file?.format!=='daily-speaking-progress' || file.version!==1 || !Array.isArray(file.completed)) {
+    throw Error('不支持此进度版本。');
+  }
+  if(!ids.has(file.active) || file.completed.some(id=>!ids.has(id))) throw Error('备份包含当前题库没有的课程。');
+  if(new Set(file.completed).size!==file.completed.length) throw Error('同一课程重复出现，请核对文件。');
+  const next=new Set([...completed,...file.completed]);
+  return {active:file.active, next, added:next.size-completed.size};
+}
+if(typeof module!=='undefined') module.exports={practiceStore,progressBackup,previewProgress};

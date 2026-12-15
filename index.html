@@ -13,6 +13,7 @@ button:disabled{opacity:.48;cursor:default}button:hover{border-color:#116550}but
 .primary{background:#155642;color:white;border-color:#155642}small,#message{color:#4c6557}#message{min-height:1.7em;margin:14px 0}
 progress{width:100%;accent-color:#147052;height:10px;margin:20px 0}.bar{justify-content:flex-start;margin-top:15px}
 @media(max-width:540px){.bar select{width:100%}#prev,#next{flex:1}header{gap:4px}}
+details{margin-top:22px}details p{margin:12px 0}summary{cursor:pointer}details input{max-width:100%}#storage-warning{color:#883816}
 </style></head><body><main>
 <header><h1>28 天英语开口练习</h1><span id="count"></span></header>
 <progress id="progress" value="0" max="28" aria-label="练习进度"></progress>
@@ -22,4 +23,7 @@ progress{width:100%;accent-color:#147052;height:10px;margin:20px 0}.bar{justify-
 <div id="answer" hidden><p lang="en" id="sample"></p><p id="zh"></p></div></section>
 <footer><button id="done" class="primary">标记本课完成</button><button id="export">导出已练卡片</button></footer>
 <p role="alert" id="storage-warning"></p><p role="status" id="message"></p><small>练习进度只保存在当前浏览器。仅在设备有本地英语语音时提供朗读，无需麦克风。</small>
-</main><script src="lessons.js"></script><script src="progress.js"></script><script src="app.js"></script></body></html>
+<details><summary>备份或合并学习进度</summary>
+<p>只备份课程编号和完成状态。合并会保留本机已练课程，检查后再确认。</p>
+<div class="bar"><button id="backup">下载进度</button><label>选择备份 <input id="restore" type="file" accept=".json"></label></div>
+<p id="result" role="status"></p></details></main><script src="lessons.js"></script><script src="progress.js"></script><script src="app.js"></script></body></html>

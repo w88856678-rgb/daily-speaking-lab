@@ -17,3 +17,14 @@ test('a later write from a stale tab is rejected',()=>{
  assert.ok(two.persist('b',[]));
  assert.deepEqual(open(storage).initial.completed,['a']);
 });
+
+const {progressBackup,previewProgress}=require('./progress.js');
+test('preview is additive and rejects missing or ambiguous identifiers',()=>{
+ const ids=new Set(['a','b']),active=new Set(['a']),file=progressBackup('b',['b']);
+ const proposal=previewProgress(JSON.stringify(file),ids,active);
+ assert.deepEqual([...active],['a']);assert.equal(proposal.added,1);
+ assert.deepEqual([...proposal.next],['a','b']);
+ for(const change of [{active:'c'},{completed:['c']},{version:2},{completed:['b','b']}]){
+   assert.throws(()=>previewProgress(JSON.stringify({...file,...change}),ids,active));
+ }
+});
