@@ -16,3 +16,12 @@ test('every prompt has an English response and a Chinese translation',()=>{
     assert.match(row[4],/\p{Script=Han}/u);
   }
 });
+const {weeklyCounts,nextPending} = require('./practice.js');
+test('pending navigation wraps to skipped lessons, including a partially completed week',()=>{
+ const completed=new Set(rows.map(r=>r[0]));
+ assert.equal(nextPending(rows,completed,27),-1);
+ completed.delete(rows[1][0]);
+ assert.equal(nextPending(rows,completed,27),1);
+ assert.deepEqual(weeklyCounts(rows,completed).map(w=>w.count),[6,7,7,7]);
+ assert.equal(weeklyCounts(rows.slice(0,9),completed)[1].length,2);
+});

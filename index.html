@@ -19,6 +19,7 @@ details{margin-top:22px}details p{margin:12px 0}summary{cursor:pointer}details i
 <header><h1>28 天英语开口练习</h1><span id="count"></span></header>
 <progress id="progress" value="0" max="28" aria-label="练习进度"></progress>
 <div class="bar"><select id="day" aria-label="选择练习"></select><button id="prev">上一课</button><button id="next">下一课</button></div>
+<div class="bar"><button id="pending">跳到未练课程</button><small id="weeks"></small></div>
 <section><h2 id="title"></h2><p lang="en" id="question"></p><p>先试着用自己的话回答，再看示例。</p>
 <div class="bar"><button id="reveal" class="primary" aria-expanded="false" aria-controls="answer">查看回答</button><button id="speak">听问题</button>
 <select id="speed" aria-label="本地朗读语速"><option value="0.7">慢速</option><option selected value="0.9">自然语速</option><option value="1.1">快速</option></select></div>
@@ -37,4 +38,4 @@ details{margin-top:22px}details p{margin:12px 0}summary{cursor:pointer}details i
 <button id="review-reveal">查看释义与例句</button>
 <p id="review-sample" hidden></p>
 <div class="bar"><button id="review-prev">上一词</button><span id="review-position"></span><button id="review-next">下一词</button><button id="review-clear">清空复习包</button></div>
-</div></details></main><script src="review.js"></script><script src="review-panel.js"></script><script src="lessons.js"></script><script src="progress.js"></script><script src="app.js"></script></body></html>
+</div></details></main><script src="review.js"></script><script src="review-panel.js"></script><script src="lessons.js"></script><script src="progress.js"></script><script src="practice.js"></script><script src="app.js"></script></body></html>

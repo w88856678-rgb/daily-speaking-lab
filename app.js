@@ -13,6 +13,13 @@ function save() {
   return !error;
 }
 function update() {
+  const pending=nextPending(lessons,completed,index);
+  $('pending').disabled = pending===-1 || pending===index;
+  $('pending').textContent = pending===-1?'全部已完成':pending===index?'只剩本课':'跳到未练课程';
+  $('weeks').textContent=weeklyCounts(lessons,completed).map((w,i)=>'第'+(i+1)+'周 '+w.count+'/'+w.length).join('　');
+  lessons.forEach(([id,title],i)=>{
+    $('day').options[i].textContent='第 '+(i+1)+' 天　'+title+(completed.has(id)?'（已练）':'');
+  });
   $('count').textContent = '已完成 '+completed.size+' / '+lessons.length;
   $('progress').max = lessons.length;
   $('progress').value = completed.size;
@@ -44,6 +51,7 @@ function choose(i) {
   save();
 }
 lessons.forEach((row,i) => $('day').add(new Option('第 '+(i+1)+' 天　'+row[1],i)));
+$('pending').onclick=()=>choose(nextPending(lessons,completed,index));
 $('day').onchange = () => choose(Number($('day').value));
 $('prev').onclick = () => choose(index-1);
 $('next').onclick = () => choose(index+1);
