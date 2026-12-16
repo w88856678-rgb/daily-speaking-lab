@@ -36,3 +36,34 @@ test('older card exports recover only lessons whose original contents still matc
  records[0].answer='No';
  assert.throws(preview);
 });
+
+test('switching catalogs, editing and merging keep absent courses out of the current count',()=>{
+  const storage=memory(JSON.stringify({active:'old',completed:['old','a','old']}));
+  const current=open(storage);
+  assert.deepEqual(current.initial.completed,['a']);
+  assert.deepEqual(current.archived,['old']);
+  const archive=JSON.stringify(progressBackup('old',current.archived));
+  const restored=previewProgress(archive,new Set(['old','a']),new Set(['a']));
+  assert.deepEqual([...restored.next],['a','old']);
+  assert.equal(current.persist('b',new Set()),'');
+  const other=open(storage);
+  const merge=previewProgress(JSON.stringify(progressBackup('b',['b'])),new Set(['a','b']),new Set());
+  assert.equal(other.persist(merge.active,merge.next),'');
+  assert.deepEqual(open(storage).initial.completed,['b']);
+  const all=practiceStore(()=>storage,'session',new Set(['old','a','b']));
+  assert.deepEqual(all.initial.completed,['b','old']);
+  assert.deepEqual(all.archived,[]);
+  assert.equal(all.persist('old',new Set(['b'])),'');
+  assert.deepEqual(open(storage).archived,[]);
+});
+
+test('invalid local IDs leave the original session intact',()=>{
+  for (const patch of [{active:[]},{completed:['a',' ']},{completed:[false]}]) {
+    const raw=JSON.stringify({active:'a',completed:['a'],...patch});
+    const storage=memory(raw);
+    const session=open(storage);
+    assert.equal(session.readable,false);
+    assert.ok(session.persist('b',[]));
+    assert.equal(storage.raw,raw);
+  }
+});

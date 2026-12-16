@@ -29,6 +29,9 @@ details{margin-top:22px}details p{margin:12px 0}summary{cursor:pointer}details i
 <details><summary>备份或合并学习进度</summary>
 <p>只备份课程编号和完成状态。合并会保留本机已练课程，检查后再确认。</p>
 <div class="bar"><button id="backup">下载进度</button><label>选择备份 <input id="restore" type="file" accept=".json"></label></div>
+<div id="archive" hidden>
+<p id="archive-note"></p><button id="backup-archive">另存旧课程进度</button>
+</div>
 <p id="result" role="status"></p></details><details id="series-review"><summary>临时复习一集一练的到期词</summary>
 <p>选择 review 命令导出的 JSON。只在本页处理，不保存文件内容。</p>
 <input type="file" accept=".json" id="review-file" aria-label="载入复习包">

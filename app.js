@@ -117,6 +117,16 @@ function download(name,data) {
 render();
 
 $('backup').onclick=()=>download('speaking-progress.json',progressBackup(lessons[index][0],completed));
+if (session.archived.length) {
+  const older = session.archived;
+  $('archive').hidden = false;
+  $('archive-note').textContent = '本机另有 '+older.length+' 课已完成，当前题库未收录。'
+    +'这些进度单独保留。换设备时请另存一份，恢复相应课程后再导入。';
+  $('backup-archive').onclick = () => {
+    const active = older.includes(session.initial.active) ? session.initial.active : older[0];
+    download('speaking-archive.json', progressBackup(active, older));
+  };
+}
 let request=0;
 $('restore').onchange=async event=>{
  const file=event.target.files?.[0];

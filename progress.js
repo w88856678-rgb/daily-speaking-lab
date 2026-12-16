@@ -1,24 +1,30 @@
 'use strict';
 
 function practiceStore(getStorage, key, ids) {
+  let archived = [];
   let raw, initial = {active:null,completed:[]}, readable=false;
   try {
     raw = getStorage().getItem(key);
     if (raw !== null) {
       const decoded = JSON.parse(raw);
-      if (!Array.isArray(decoded?.completed) || decoded.completed.some(id=>typeof id!=='string')) throw Error();
-      initial = {active:decoded.active, completed:decoded.completed.filter(id=>ids.has(id))};
+      const validId = id => typeof id === 'string' && id.trim().length > 0;
+      if (!Array.isArray(decoded?.completed) || !decoded.completed.every(validId) ||
+          (decoded.active != null && !validId(decoded.active))) throw Error();
+      // A temporarily smaller course list must not erase past completions on the next save.
+      const saved = [...new Set(decoded.completed)];
+      archived = saved.filter(id => !ids.has(id));
+      initial = {active:decoded.active, completed:saved.filter(id => ids.has(id))};
     }
     readable = true;
   } catch { /* Leave an unreadable previous session untouched. */ }
   return {
-    initial, readable,
+    initial, readable, archived: Object.freeze(archived),
     persist(active,completed) {
       if (!readable) return '旧进度无法读取，已暂停覆盖。请先导出本次练习。';
       try {
         const storage=getStorage();
         if (storage.getItem(key)!==raw) return '其他页面已改变进度，请导出后刷新。';
-        const next=JSON.stringify({active,completed:[...completed]});
+        const next=JSON.stringify({active,completed:[...completed,...archived]});
         storage.setItem(key,next);
         raw=next;
         return '';
