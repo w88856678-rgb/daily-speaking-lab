@@ -7,7 +7,12 @@ let index = Math.max(0,lessons.findIndex(row=>row[0]===session.initial.active));
 let completed = new Set(session.initial.completed);
 let message = '';
 if (!session.readable) $('storage-warning').textContent='进度暂时不可读，本次练习只保存在页面内存中。';
+let pendingRestore = null;
 function save() {
+  if (pendingRestore) {
+    pendingRestore = null;
+    $('result').textContent = '读取期间已切换课程或修改进度，已取消本次导入。需要恢复时请重新选择备份。';
+  }
   const error=session.persist(lessons[index][0],completed);
   $('storage-warning').textContent=error;
   return !error;
@@ -127,16 +132,17 @@ if (session.archived.length) {
     download('speaking-archive.json', progressBackup(active, older));
   };
 }
-let request=0;
 $('restore').onchange=async event=>{
  const file=event.target.files?.[0];
  event.target.value='';
  if (!file) return;
- const seq=++request;
+ const ticket = {};
+ pendingRestore = ticket;
+ $('result').textContent='正在读取备份…';
  try {
    if(file.size>1024*1024)throw Error('文件超过 1 MB。');
    const raw=await file.arrayBuffer();
-   if(seq!==request)return;
+   if(pendingRestore!==ticket)return;
    const plan=previewProgress(new TextDecoder('utf-8',{fatal:true}).decode(raw),ids,completed,lessons);
    const target=lessons.findIndex(row=>row[0]===plan.active);
    if(!confirm('增加 '+plan.added+' 课，合并后完成 '+plan.next.size+' 课。切换到第 '+(target+1)+' 课？')){
@@ -149,6 +155,9 @@ $('restore').onchange=async event=>{
    $('storage-warning').textContent='';
    $('result').textContent='已合并并保存进度。';
  }catch(error){
+   if(pendingRestore!==ticket)return;
    $('result').textContent=(error instanceof TypeError?'无法读取 UTF-8 文件。':error.message)+' 未应用备份。';
+ }finally{
+   if(pendingRestore===ticket)pendingRestore=null;
  }
 };

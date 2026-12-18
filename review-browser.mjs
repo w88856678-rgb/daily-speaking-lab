@@ -95,5 +95,34 @@ try {
   });
   await get('result').getByText(/当前题库没有/).waitFor();
   assert.deepEqual(await page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key),saved);
-  console.log('Progress, local voice, review import and archived lesson backups passed');
+  // Delay one read without making the test depend on filesystem timing.
+  await page.evaluate(()=>{
+    const original=File.prototype.arrayBuffer;
+    File.prototype.arrayBuffer=function(){
+      if(this.name!=='delayed.json')return original.call(this);
+      return new Promise((resolve,reject)=>{
+        window.finishRead=()=>resolve(original.call(this));
+        window.failRead=()=>reject(new Error('Earlier read failed'));
+      });
+    };
+  });
+  const delayed=()=>get('restore').setInputFiles({
+    name:'delayed.json',mimeType:'application/json',buffer:bytes,
+  });
+  await delayed();
+  await load(true);
+  await page.evaluate(()=>window.failRead());
+  assert.match(await get('result').textContent(),/已合并/);
+  let prompts=0;
+  page.on('dialog',dialog=>{prompts++;return dialog.dismiss()});
+  for(const id of ['next','done']){
+    await delayed();
+    await get(id).click();
+    const current=await page.evaluate(k=>localStorage.getItem(k),key);
+    await page.evaluate(()=>window.finishRead());
+    await get('result').getByText(/已取消本次导入/).waitFor();
+    assert.equal(await page.evaluate(k=>localStorage.getItem(k),key),current);
+  }
+  assert.equal(prompts,0);
+  console.log('Progress, stale imports, local voice, review and archive passed');
 } finally { await browser.close(); }
