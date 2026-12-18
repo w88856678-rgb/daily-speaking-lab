@@ -36,13 +36,33 @@ try {
   await page.reload();
   assert.equal(await get('day').inputValue(),'2');
   await page.locator('#series-review summary').click();
+  const first={course:'garden-s01e01',term:'dig',meaning:'挖',sentence:'Dig here.'};
   const payload=process.env.REVIEW_SAMPLE?await readFile(process.env.REVIEW_SAMPLE):
-    Buffer.from(JSON.stringify({dueCount:1,words:[{course:'garden',term:'dig',meaning:'挖',sentence:'Dig here.'}]}));
-  await get('review-file').setInputFiles({name:'sample.json',mimeType:'application/json',buffer:payload});
+    Buffer.from(JSON.stringify({dueCount:2,words:[first,{...first,course:'garden-s01e02'}]}));
+  const words=JSON.parse(payload.toString('utf8').replace(/^\uFEFF/,'')).words;
+  const upload=buffer=>get('review-file').setInputFiles({name:'sample.json',mimeType:'application/json',buffer});
+  await upload(payload);
   await get('review-reveal').click();
+  const course=get('review-course');
+  assert.ok((await course.innerText()).includes(words[0].course));
+  assert.equal(await get('review-reveal').getAttribute('aria-expanded'),'true');
   assert.ok((await get('review-sample').innerText()).length);
+  if(words.length>1){
+    await get('review-next').click();
+    assert.ok((await course.innerText()).includes(words[1].course));
+    assert.equal(await get('review-reveal').getAttribute('aria-expanded'),'false');
+    assert.ok(await get('review-sample').isHidden());
+  }
+  const retained=await course.innerText();
+  await upload(Buffer.from(JSON.stringify({dueCount:2,words:[first,{...first,term:' DIG? '}]})));
+  await get('review-message').getByText(/重复/).waitFor();
+  assert.equal(await course.innerText(),retained);
+  page.once('dialog',dialog=>dialog.dismiss());
+  await upload(payload);
+  await get('review-message').getByText(/已取消/).waitFor();
+  assert.equal(await course.innerText(),retained);
   await get('review-clear').click();
-  assert.equal(await get('review-word').textContent(),'');
+  for(const id of ['review-word','review-course','review-sample'])assert.equal(await get(id).textContent(),'');
   assert.match(await get('count').textContent(),/完成 1/);
   // Emulate a catalog revision and a previously completed lesson now missing from it.
   const key='speaking-lab:progress:v1';
